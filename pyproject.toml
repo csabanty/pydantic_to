@@ -35,10 +35,10 @@ import-names = [
   "typing_utils",
 ]
 dependencies = [
-  "jinja2>=3.1.0",
+  "jinja2>=3.1.6",
   "pydantic>=2.12,<3; python_version < '3.14'",
-  "pydantic>=2.14,<3; python_version >= '3.14'",
-  "typing-extensions>=4.12.0",
+  "pydantic>=2.14.4,<3; python_version >= '3.14'",
+  "typing-extensions>=4.16.0",
 ]
 classifiers = [
   "Intended Audience :: Developers",
