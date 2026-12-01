@@ -1,0 +1,110 @@
+[project]
+site_name = "pydantic_to"
+site_url = "https://github.com/csabanty/pydantic_to"
+repo_url = "https://github.com/csabanty/pydantic_to"
+docs_dir = "docs"
+site_dir = "site"
+nav = [
+  { "Home" = "index.md" },
+  { "API Reference" = "api.md" },
+  { "Version Upgrades" = "version_upgrade.md" },
+]
+extra_css = ["stylesheets/api_symbols.css"]
+
+
+[project.markdown_extensions]
+# Disable the right-hand "On this page" TOC entirely (depth 0 = no TOC).
+toc.toc_depth = 0
+
+[project.plugins.mkdocstrings]
+# Turns Markdown like `::: package.ClassName` into the rendered API docs for that object.
+enabled = true
+default_handler = "python"
+# Path is from the repo root (where `zensical build` runs), not from docs/.
+custom_templates = "docs/mkdocstrings_templates"
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_section_style = "table"
+docstring_style = "google"
+# Inject Pydantic Field() name/type/description/default into Attributes tables.
+extensions = [
+  { griffe_fieldz = { add_fields_to = "docstring-attributes", remove_fields_from_members = true, strip_annotated = true } },
+]
+# Separate attributes, classes, functions, and modules into readable groups.
+group_by_category = true
+# Do not dump BaseModel and other inherited members into every class.
+inherited_members = false
+# Fold __init__ documentation into the class instead of rendering it twice.
+merge_init_into_class = true
+# Give each parameter its own linkable heading.
+parameter_headings = true
+# Put signatures below headings so long annotated signatures have room.
+separate_signature = true
+# Hide Bases: lines. Public docs should not expose private/internal base classes like _FrozenPydanticModelBase.
+show_bases = false
+# Render every supported Google docstring section instead of silently dropping details.
+show_docstring_attributes = true
+show_docstring_description = true
+show_docstring_examples = true
+show_docstring_functions = true
+show_docstring_modules = true
+show_docstring_other_parameters = true
+show_docstring_parameters = true
+show_docstring_raises = true
+show_docstring_receives = true
+show_docstring_returns = true
+show_docstring_type_parameters = true
+show_docstring_warns = true
+# Keep public objects visible while their docstrings are still being written.
+show_if_no_docstring = true
+# Skip inheritance diagrams; public docs hide bases and do not emphasize hierarchy.
+show_inheritance_diagram = false
+# Show object-kind labels such as class, method, and attribute.
+show_labels = true
+# Use fully qualified names so similarly named objects are unambiguous.
+show_object_full_path = true
+# Include all @overload signatures above an implementation.
+show_overloads = true
+# Use the full import path for root module headings.
+show_root_full_path = true
+# Let mkdocstrings own the section headings for each ::: object.
+show_root_heading = true
+# Show callable signatures and all available typing detail.
+show_signature = true
+show_signature_annotations = true
+show_signature_type_parameters = true
+# Link documented objects to their source.
+show_source = true
+# Only render modules listed in docs.api_modules; do not recursively pull in private internals.
+show_submodules = false
+# Show object-kind labels in headings.
+show_symbol_type_heading = true
+show_symbol_type_toc = true
+# Turn type annotations into cross-reference links when targets are available.
+signature_crossrefs = true
+# Add summary lists before detailed API documentation.
+summary = true
+# Display the useful inner type instead of noisy typing.Annotated wrappers.
+unwrap_annotated = true
+
+[project.theme]
+# Flat Home / API Reference / Version Upgrades nav; no expand or TOC follow.
+features = ["navigation.sections"]
+language = "en"
+
+# Built-in black primary palette; some styles are tweaked via extra_css.
+[[project.theme.palette]]
+primary = "black"
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+# Keep the dark palette monochrome as well.
+[[project.theme.palette]]
+primary = "black"
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"

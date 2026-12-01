@@ -1,0 +1,240 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pydantic-to"
+version = "0.1.0"
+description = "Convert Pydantic models to TypeScript schemas and Elasticsearch mappings."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Chris Sabanty" },
+]
+maintainers = [
+  { name = "Chris Sabanty" },
+]
+keywords = [
+  "code-generation",
+  "constants-generation",
+  "elasticsearch",
+  "elasticsearch-constants",
+  "elasticsearch-mappings",
+  "pydantic",
+  "pydantic-models",
+  "schema-generation",
+  "typescript",
+  "typescript-constants",
+  "typescript-interfaces",
+]
+# PEP 794: shortest import names exclusively provided by the installed distribution.
+import-names = [
+  "pydantic_to",
+  "typing_utils",
+]
+dependencies = [
+  "jinja2>=3.1.0",
+  "pydantic>=2.12,<3; python_version < '3.14'",
+  "pydantic>=2.14,<3; python_version >= '3.14'",
+  "typing-extensions>=4.12.0",
+]
+classifiers = [
+  "Intended Audience :: Developers",
+  "Framework :: Pydantic :: 2",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Code Generators",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+
+# Dev-only deps stay out of published package metadata (PEP 735).
+# Keep these exact pins Python 3.10-compatible so uv lock works across the tested matrix.
+# Tooling pins live here explicitly so the lockfile stays deterministic.
+[dependency-groups]
+dev = [
+  "build==1.6.1",
+  "check-sdist==1.6.0",
+  "check-wheel-contents==0.6.3",
+  "griffe-fieldz==0.5.0",
+  # 2.0.10+ requires Python>=3.11; 2.0.9 is the newest release that still supports 3.10.
+  "mkdocstrings-python==2.0.9",
+  "mypy==2.4.0",
+  "nox==2026.10.20",
+  "pip-audit==2.10.1",
+  # 4.7.0+ requires Python>=3.11; 4.6.2 is the newest release that still supports 3.10.
+  "pre-commit==4.6.2",
+  "pydistcheck==0.11.3",
+  "pytest==9.1.1",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.3",
+  "twine==7.0.0",
+  "validate-pyproject==0.27",
+  # Zensical requires Python>=3.11, so Python 3.10 test environments omit this docs-only tool.
+  "zensical==0.1.4; python_version >= '3.11'",
+  "annotated-types==0.8.0",
+  "freezegun==1.5.5",
+  "pluggy==1.7.0",
+  "pytest==9.1.1",
+]
+
+[project.urls]
+Changelog = "https://github.com/csabanty/pydantic_to/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/csabanty/pydantic_to#readme"
+Homepage = "https://github.com/csabanty/pydantic_to"
+Issues = "https://github.com/csabanty/pydantic_to/issues"
+Repository = "https://github.com/csabanty/pydantic_to"
+
+# Only published import packages. Example-only trees under src/ stay in the repo but are not installed.
+[tool.hatch.build.targets.wheel]
+packages = [
+  "src/pydantic_to",
+  "src/typing_utils",
+]
+
+# Ignore W009 ("Wheel contains multiple toplevel library entries") for intentional multi-package wheels.
+[tool.check-wheel-contents]
+toplevel = [
+  "pydantic_to",
+  "typing_utils",
+]
+
+[tool.pydistcheck]
+# mixed-file-extensions has no yml/yaml-only knob; ignore because this repo intentionally ships both .yml and .yaml.
+# unexpected-files: hatchling ships .gitignore in the sdist; no clean whitelist override, so ignore the rule.
+ignore = ["mixed-file-extensions", "unexpected-files"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+# Fixture packages live under tests/ and import as top-level modules.
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true  # Measure decision paths (if/else, loops), not just executed lines.
+source = [
+  "pydantic_to",
+  "typing_utils",
+]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true  # Show line numbers missing coverage.
+skip_empty = true  # Hide files with no executable statements.
+
+# Nox keeps source strict and passes narrow command-line exceptions for tests.
+[tool.mypy]
+# Enable mypy's strict preset; the explicit options below document the important guarantees.
+strict = true
+# Resolve imports from both source and test package roots.
+mypy_path = ["src", "tests"]
+# Type-check function bodies even when the function signature itself is untyped.
+check_untyped_defs = true
+# Reject containers such as list or dict without type parameters.
+disallow_any_generics = true
+# Require every typed function signature to annotate all of its arguments.
+disallow_incomplete_defs = true
+# Require annotations on every function and method definition.
+disallow_untyped_defs = true
+# Do not silently treat an argument with a None default as optional.
+no_implicit_optional = true
+python_version = "3.10"
+# Compare values only when their types can meaningfully overlap.
+strict_equality = true
+# Warn when a cast does not change the inferred type.
+warn_redundant_casts = true
+warn_return_any = true
+# Warn about code mypy proves can never run.
+warn_unreachable = true
+# Warn when this configuration contains options mypy did not use.
+warn_unused_configs = true
+# Warn when a noqa-style mypy suppression no longer hides an error.
+warn_unused_ignores = true
+# Resolve modules from configured roots instead of requiring package marker files.
+explicit_package_bases = true
+# Allow packages to span directories without requiring __init__.py files.
+namespace_packages = true
+
+[tool.ruff]
+src = ["src", "tests"]
+line-length = 88
+target-version = "py310"
+exclude = [
+  # pydantic_to_demo e2e asserts exact generator output; keep raw schemas unformatted.
+  "src/pydantic_to_demo/demo_schemas/elastic_schemas_*.py",
+  "tests/pydantic_to_demo_fixtures/expected_demo_schemas/elastic_schemas_*.py",
+]
+
+[tool.ruff.lint]
+select = [
+  "E",  # pycodestyle errors
+  "W",  # pycodestyle warnings
+  "F",  # pyflakes
+  "I",  # isort
+  "B",  # flake8-bugbear
+  "BLE", # flake8-blind-except; keep generic except Exception rare and explicit via noqa
+  "C4", # flake8-comprehensions
+  "UP", # pyupgrade rules; replaces the separate pyupgrade pre-commit hook
+  "ARG001", # unused-function-args
+  "SIM",    # flake8-simplify
+  "RUF100", # # unused-noqa
+  "D",      # pydocstyle
+  "PERF",   # more performant python patterns.
+]
+ignore = [
+  "E501",   # line too long. I prefer having long strings in places.
+  # D205: 1 blank line required between summary line and description
+  # Ruff sometimes warns on soft-wrapped long sentences. It also adds stray trailing lines blank lines when not needed.
+  "D205",
+  # D413: missing-blank-line-after-last-section (D413)
+  # seems to add random blank lines at the end of docstrings.
+  "D413",
+  # D400: First line should end with a period (not ')')
+  # D400: First line should end with a period (not '?')
+  "D400",
+  # D415 First line should end with a period, question mark, or exclamation point
+  # sometimes : or other conventions are valid
+  "D415",
+  # D401 = D401: First line should be in imperative mood (perhaps 'Expect', not 'Expected')
+  "D401",
+]
+
+[tool.ruff.lint.pydocstyle]
+# Adding this convention explicitly fixes these warnings:
+#
+# warning: incorrect-blank-line-before-class (D203) and no-blank-line-before-class (D211) are incompatible.
+# Ignoring incorrect-blank-line-before-class. warning: multi-line-summary-first-line (D212)
+# and multi-line-summary-second-line (D213) are incompatible. Ignoring multi-line-summary-second-line.
+#
+# It also codifies/makes some of my ignores above redundant since "google" excludes all of these as of April 2026:
+# "The Google convention includes all D errors apart from: D203, D204, D213, D215, D400, D401, D404, D406, D407,
+convention = "google"
+
+[tool.ruff.lint.isort]
+# Enables postponed evaluation of type annotations:
+# - Annotations are stored as strings instead of being evaluated at runtime
+# - Avoids NameError / forward reference issues (no need to define types beforehand)
+# - Reduces import-time overhead from evaluating complex type hints
+# - Required for modern typing syntax (e.g. X | None) on older Python versions
+required-imports = ["from __future__ import annotations"]
+known-first-party = [
+  "pydantic_to",
+  "pydantic_to_demo",
+  "typing_utils",
+]
+
+[tool.bandit]
+exclude_dirs = ["tests", "build"]
+skips = []
+
+# Install the PEP 735 dev group on plain uv sync (CI still passes --locked).
+[tool.uv]
+default-groups = ["dev"]

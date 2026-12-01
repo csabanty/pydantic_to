@@ -1,0 +1,32 @@
+---
+body:
+  - attributes:
+      value: |
+        Thanks for helping improve the project. Search existing issues before submitting a duplicate.
+        Do not disclose security vulnerabilities here; use the private security reporting option instead.
+        Please have a human review or write this report before submitting it.
+    type: markdown
+  - attributes:
+      label: Describe the Issue
+    id: issue
+    type: textarea
+    validations:
+      required: true
+  - attributes:
+      description: Include a minimal code sample or repository when useful.
+      label: Steps to Reproduce
+    id: steps
+    type: textarea
+    validations:
+      required: true
+  - attributes:
+      description: Run `python --version && python -m pip list` in the affected environment and paste its output.
+      label: Python and Package Versions
+      render: shell
+    id: versions
+    type: textarea
+    validations:
+      required: true
+description: Report reproducible incorrect behavior.
+name: Bug Report
+title: "[Bug]: "

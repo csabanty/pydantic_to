@@ -1,0 +1,40 @@
+# Operating-system files
+.DS_Store
+.AppleDouble
+.LSOverride
+*.icloud
+
+# Editors
+.idea/
+.vscode/
+*.code-workspace
+*.iml
+*.sublime-project
+*.sublime-workspace
+*.sw?
+*.tmp
+
+# Python caches, environments, and test output
+.coverage
+.coverage.*
+.mypy_cache/
+.nox/
+.pytest_cache/
+.ruff_cache/
+.venv/
+htmlcov/
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+env/
+venv/
+
+# Python build and packaging output
+*.egg-info/
+build/
+dist/
+site/
+
+# Local configuration
+.env

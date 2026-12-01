@@ -1,0 +1,50 @@
+---
+name: OpenSSF Scorecard
+
+# Quoted because YAML otherwise treats on as a boolean.
+"on":
+  # Re-evaluate immediately when branch protections change because they materially affect the supply-chain score.
+  branch_protection_rule:
+  push:
+    branches: [main]
+  # A weekly scan catches ecosystem and repository-setting changes without running on every pull request.
+  schedule:
+    - cron: "41 7 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scorecard:
+    permissions:
+      contents: read
+      # Scorecard uses keyless OIDC identity to publish a verifiable result; no long-lived secret is stored.
+      id-token: write
+      # SARIF upload places findings in GitHub's code-scanning interface instead of leaving them only in workflow logs.
+      security-events: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@4eaacf0543bb3f2c246792bd56e8cdeffafb205a # v2.4.3
+        with:
+          # Publishing makes the public badge and API result available. Keeping results private avoids publication but loses
+          # ecosystem visibility and verifiability.
+          publish_results: true
+          results_file: scorecard-results.sarif
+          results_format: sarif
+      # Preserve and upload partial SARIF even when Scorecard reports a failed check.
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          if-no-files-found: error
+          name: scorecard-results
+          path: scorecard-results.sarif
+          retention-days: 5
+      - if: ${{ always() }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: scorecard-results.sarif

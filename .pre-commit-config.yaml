@@ -1,0 +1,110 @@
+---
+# nodeenv's default "latest" currently resolves to Node 27.0.0-alpha and crashes in parse_version.
+# Pin the active LTS so language: node hooks (markdownlint, eslint yaml, etc.) can install.
+# Pros vs "lts": exact pin is reproducible across machines. Cons: must bump when Node LTS moves.
+default_language_version:
+  node: 26.13.1
+
+repos:
+  - hooks:
+      # Require module docstrings to precede imports and other statements.
+      - files: \.py$
+        id: check-docstring-first
+      - id: check-executables-have-shebangs
+      # Reject malformed JSON before downstream tools read it.
+      - id: check-json
+      # Catch unresolved Git conflict markers that would otherwise commit cleanly.
+      - id: check-merge-conflict
+      - id: check-shebang-scripts-are-executable
+      # Reject malformed TOML before package and tool configuration is consumed.
+      - id: check-toml
+      # Reject malformed YAML; yamllint and ESLint handle style and ordering separately.
+      - id: check-yaml
+      # Catch breakpoints and debugger imports that should not ship.
+      - files: \.py$
+        id: debug-statements
+      # Normalize every text file to exactly one final newline.
+      - id: end-of-file-fixer
+      # Keep dependencies explicit instead of embedding another Git repository.
+      - id: forbid-submodules
+      # Normalize mixed CRLF/LF files to their dominant line ending.
+      - args: ["--fix=auto"]
+        id: mixed-line-ending
+      # Remove invisible end-of-line whitespace.
+      - id: trailing-whitespace
+    repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+  - hooks:
+      - args: [--fix]
+        id: ruff
+        types: [python]
+      - id: ruff-format
+        types: [python]
+    repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+  - hooks:
+      - entry: uv run nox -s typing
+        files: ^(src|tests)/.*\.py$
+        id: mypy
+        language: system
+        name: mypy (src and tests)
+        # Nox deliberately checks all source and tests together so errors are complete, deterministic, and cache-friendly.
+        pass_filenames: false
+    repo: local
+  - hooks:
+      - additional_dependencies: ["tomli"]
+        args: ["-c", "pyproject.toml"]
+        files: \.py$
+        id: bandit
+    repo: https://github.com/PyCQA/bandit
+    rev: 1.9.4
+  - hooks:
+      # ESLint YAML enforces deterministic key ordering. yamllint separately checks YAML-native syntax and formatting.
+      - additional_dependencies:
+          - eslint-plugin-yml@3.10.1
+          - eslint@10.16.0
+          - yaml-eslint-parser@2.1.0
+        args: [--config, eslint.config.yaml.mjs, --fix]
+        entry: eslint
+        files: \.ya?ml$
+        id: eslint
+        language: node
+        name: eslint (yaml)
+    repo: local
+  - hooks:
+      # mdformat owns deterministic Markdown layout; markdownlint checks structural rules it does not format.
+      - additional_dependencies:
+          - mdformat-frontmatter==2.2.0
+        args: [--wrap, "130"]
+        id: mdformat
+    repo: https://github.com/hukkin/mdformat
+    rev: 1.0.0
+  - hooks:
+      - args: [--fix]
+        files: \.md$
+        id: markdownlint
+    repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.50.1
+  - hooks:
+      - files: \.toml$
+        id: taplo-format
+    repo: https://github.com/ComPWA/taplo-pre-commit
+    rev: v0.9.3
+  - hooks:
+      # yamllint covers YAML-native indentation, whitespace, comments, and line length; ESLint YAML owns key ordering.
+      - files: \.ya?ml$
+        id: yamllint
+    repo: https://github.com/adrienverge/yamllint.git
+    rev: v1.38.0
+  - hooks:
+      # Scan staged changes for secrets before they enter history.
+      # language: golang means pre-commit downloads Go and builds gitleaks; no brew install.
+      - id: gitleaks
+    repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+  - hooks:
+      # Audit GitHub Actions, Dependabot, composite actions, and pre-commit YAML for common CI/CD footguns.
+      # language: python installs a prebuilt wheel from PyPI; no brew install.
+      - id: zizmor
+    repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1

@@ -1,0 +1,50 @@
+---
+updates:
+  # Dependabot understands uv.lock through the pip ecosystem and opens tested, reviewable dependency PRs.
+  - commit-message:
+      prefix: deps
+    # Wait a week before opening an update PR so brand-new releases can settle or get yanked.
+    # Pros vs Dependabot's 3-day default: fewer compromised or broken releases land automatically. Cons: patches arrive slower.
+    cooldown:
+      default-days: 7
+    directory: /
+    # Group updates by purpose to avoid one PR per package. This reduces maintenance noise, but a failed group can require
+    # temporarily ungrouping dependencies to identify which update caused the failure.
+    groups:
+      development-dependencies:
+        dependency-type: development
+        patterns: ["*"]
+      production-dependencies:
+        dependency-type: production
+        patterns: ["*"]
+    # Keep Dependabot from flooding the repository if several update PRs remain unresolved.
+    open-pull-requests-limit: 10
+    package-ecosystem: pip
+    # Weekly updates are prompt enough for a maintained library without the noise of daily PRs.
+    schedule:
+      day: monday
+      interval: weekly
+      time: "09:00"
+      timezone: America/New_York
+    # Increase the declared requirement when needed, instead of only refreshing the lockfile and hiding the new supported floor.
+    versioning-strategy: increase
+  # Action updates are separate from Python updates because they have different risks and reviewers.
+  - commit-message:
+      prefix: ci
+    # Wait a week before opening an update PR so brand-new releases can settle or get yanked.
+    # Pros vs Dependabot's 3-day default: fewer compromised or broken releases land automatically. Cons: patches arrive slower.
+    cooldown:
+      default-days: 7
+    directory: /
+    groups:
+      github-actions:
+        patterns: ["*"]
+    # Action releases are grouped into one PR. This is quieter, but failures may require testing individual action upgrades.
+    open-pull-requests-limit: 5
+    package-ecosystem: github-actions
+    schedule:
+      day: monday
+      interval: weekly
+      time: "09:30"
+      timezone: America/New_York
+version: 2

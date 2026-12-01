@@ -1,0 +1,45 @@
+/* Keep module/attr/class/method labels as subtle grey text; no colored badge backgrounds. */
+
+:root,
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --doc-symbol-attribute-bg-color: transparent;
+  --doc-symbol-attribute-fg-color: #999;
+  --doc-symbol-class-bg-color: transparent;
+  --doc-symbol-class-fg-color: #999;
+  --doc-symbol-function-bg-color: transparent;
+  --doc-symbol-function-fg-color: #999;
+  --doc-symbol-method-bg-color: transparent;
+  --doc-symbol-method-fg-color: #999;
+  --doc-symbol-module-bg-color: transparent;
+  --doc-symbol-module-fg-color: #999;
+  --doc-symbol-parameter-bg-color: transparent;
+  --doc-symbol-parameter-fg-color: #999;
+  --doc-symbol-type_alias-bg-color: transparent;
+  --doc-symbol-type_alias-fg-color: #999;
+  --doc-symbol-type_parameter-bg-color: transparent;
+  --doc-symbol-type_parameter-fg-color: #999;
+}
+
+.doc-symbol {
+  background-color: transparent !important;
+  color: #999 !important;
+}
+
+/* Keep wide attribute/config tables usable on small screens. */
+.md-typeset__table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+  table-layout: auto;
+}
+
+.md-typeset td,
+.md-typeset th {
+  word-break: break-word;
+}

@@ -1,0 +1,17 @@
+"""Auto-generated constants for {{ file_name }}."""
+
+from __future__ import annotations
+
+
+class {{ constants_class_name }}:
+    """Constants for {{ file_name }} to avoid hard-coding strings in client code."""
+
+{% for constant in constants %}
+{% if constant.wrapped %}
+    {{ constant.name }} = (
+        "{{ constant.value }}"
+    )
+{% else %}
+    {{ constant.name }} = "{{ constant.value }}"
+{% endif %}
+{% endfor %}
