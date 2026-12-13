@@ -88,8 +88,7 @@ dev = [
 
 [project.urls]
 Changelog = "https://github.com/csabanty/pydantic_to/blob/main/CHANGELOG.md"
-# TODO: Update to the Read the Docs URL once docs are published.
-Documentation = "https://github.com/csabanty/pydantic_to#readme"
+Documentation = "https://pydantic-to.readthedocs.io/en/stable/"
 Homepage = "https://github.com/csabanty/pydantic_to"
 Issues = "https://github.com/csabanty/pydantic_to/issues"
 Repository = "https://github.com/csabanty/pydantic_to"

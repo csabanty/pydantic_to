@@ -1,7 +1,6 @@
 [project]
 site_name = "pydantic_to"
-# TODO: Update to the Read the Docs URL once docs are published.
-site_url = "https://github.com/csabanty/pydantic_to"
+site_url = "https://pydantic-to.readthedocs.io/en/latest/"
 repo_url = "https://github.com/csabanty/pydantic_to"
 docs_dir = "docs"
 site_dir = "site"
