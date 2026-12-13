@@ -1,0 +1,14 @@
+# ast-grep rule to convert code like 'x if x is not None else default' to 'default if x is None else x'.
+constraints:
+  ELSE:
+    not:
+      any:
+        - kind: conditional_expression
+        - kind: lambda
+fix: $ELSE if $COND is None else $THEN
+id: python-prefer-is-none-ternary
+language: python
+message: Prefer `is None` over `is not None` in conditional expressions.
+rule:
+  pattern: $THEN if $COND is not None else $ELSE
+severity: error

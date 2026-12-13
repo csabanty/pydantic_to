@@ -1,0 +1,16 @@
+---
+body:
+  - attributes:
+      value: |
+        Thanks for suggesting an improvement. Search existing issues and discussions before submitting a duplicate.
+        Please have a human review or write this request before submitting it.
+    type: markdown
+  - attributes:
+      label: Describe the Feature
+    id: feature
+    type: textarea
+    validations:
+      required: true
+description: Suggest an improvement.
+name: Feature Request
+title: "[Feature]: "

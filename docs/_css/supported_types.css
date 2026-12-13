@@ -1,0 +1,40 @@
+/* Supported Types Comparison Table.
+   Keep the large comparison grid compact and readable, with local horizontal scrolling when the viewport is too narrow. */
+.supported-types-table {
+  overflow-x: auto;
+}
+
+/* A smaller font fits more comparison columns while the table uses all available content width. */
+.md-typeset .supported-types-table table:not([class]) {
+  font-size: 0.75rem;
+  width: 100%;
+}
+
+/* Let columns shrink and wrap instead of forcing horizontal scrolling. */
+.md-typeset .supported-types-table th,
+.md-typeset .supported-types-table td {
+  min-width: 0;
+  padding: 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Nested type hints can be long; wrapping them reduces the table's horizontal scrolling. */
+.supported-types-table code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Keep all five columns visible on phones while allowing long annotations to wrap. */
+@media screen and (max-width: 40rem) {
+  .md-typeset .supported-types-table table:not([class]) {
+    font-size: 0.6rem;
+    table-layout: fixed;
+  }
+
+  .md-typeset .supported-types-table th,
+  .md-typeset .supported-types-table td {
+    overflow-wrap: anywhere;
+    padding: 0.3rem;
+  }
+}

@@ -1,0 +1,33 @@
+---
+name: Dependency Review
+
+# Quoted because YAML otherwise treats on as a boolean.
+"on":
+  pull_request:
+
+concurrency:
+  cancel-in-progress: true
+  group: dependency-review-${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          # Findings stay in the job summary so PR validation does not need write permission.
+          comment-summary-in-pr: never
+          # Block strong network-copyleft licenses that are usually incompatible with a permissive library. A broader denylist
+          # would reduce legal risk further, but can reject legitimate dependencies without case-by-case review.
+          deny-licenses: AGPL-1.0-only, AGPL-1.0-or-later, SSPL-1.0
+          # Moderate catches meaningful vulnerable additions earlier than a high-only policy, with more triage than high/critical.
+          fail-on-severity: moderate
+          license-check: true
+          vulnerability-check: true

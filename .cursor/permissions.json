@@ -1,0 +1,7 @@
+{
+  "terminalAllowlist": [
+    "bash .agents/run_validation.sh . uv run nox",
+    "bash .agents/run_validation.sh . .venv/bin/pre-commit run",
+    "bash .agents/run_validation.sh . .venv/bin/python .agents/hooks/run_precommit.py"
+  ]
+}

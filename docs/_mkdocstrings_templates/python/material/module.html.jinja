@@ -1,0 +1,24 @@
+{#- Add a direct source-file link without replacing the native module documentation.
+
+The built-in source display is a large accordion, so it is disabled in the site configuration.
+This override changes only the heading block: super() preserves the native module name, labels, and heading behavior.
+A code icon inside the heading links root packages to their __init__.py file using the configured repository URL.
+Per-module pages already have source icons in their generated headings; their headings are not rendered here.
+The shared stylesheet controls the icon's subdued color, size, and hover/focus appearance.
+-#}
+{% extends "_base/module.html.jinja" %}
+
+{% block heading scoped %}
+  {{ super() }}
+  {% if root and module.is_package and config.extra.source_repository is defined %}
+    <a class="api-source-link"
+       href="{{ config.extra.source_repository }}/blob/main/src/{{ module.path|replace('.', '/') }}/__init__.py"
+       title="View Source" aria-label="View Source">
+      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true">
+        <path d="m16 18 6-6-6-6M8 6l-6 6 6 6" />
+      </svg>
+    </a>
+  {% endif %}
+{% endblock heading %}

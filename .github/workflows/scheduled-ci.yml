@@ -1,0 +1,38 @@
+---
+name: Scheduled Compatibility
+
+# Quoted because YAML otherwise treats on as a boolean.
+"on":
+  schedule:
+    - cron: "17 8 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  cancel-in-progress: true
+  group: scheduled-compatibility
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          cache-dependency-glob: uv.lock
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - run: uv python install 3.10 3.15
+      - name: Confirm current dependencies still resolve
+        run: uv lock --upgrade --dry-run
+      - run: uv sync --locked
+      - name: Test compatibility with newly released dependencies
+        # Force fresh Nox session venvs in CI. Local noxfile may reuse to dodge macOS uv --clear ENOTEMPTY.
+        run: uv run nox --reuse-venv=never -s tests_lowest_deps tests_highest_deps docs build smoke audit

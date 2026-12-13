@@ -1,0 +1,62 @@
+# This file codifies repository-wide Git behavior that complements pre-commit and EditorConfig.
+
+# Let Git detect text while storing normalized LF line endings. This matches the
+# mixed-line-ending and end-of-file-fixer pre-commit hooks without changing binary files.
+* text=auto eol=lf
+
+# Windows batch scripts need CRLF or cmd.exe can ignore everything after the first line.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Use language-aware hunk headers to make source-code diffs easier to navigate.
+*.c diff=cpp
+*.cc diff=cpp
+*.cpp diff=cpp
+*.h diff=cpp
+*.hpp diff=cpp
+*.html diff=html
+*.md diff=markdown
+*.py diff=python
+*.sh diff=bash
+
+# Explicit binary declarations prevent Git from attempting line-ending conversion or textual diffs.
+*.7z binary
+*.a binary
+*.avif binary
+*.bin binary
+*.bmp binary
+*.bz2 binary
+*.class binary
+*.db binary
+*.dylib binary
+*.eot binary
+*.exe binary
+*.gif binary
+*.gz binary
+*.ico binary
+*.jar binary
+*.jpeg binary
+*.jpg binary
+*.mov binary
+*.mp3 binary
+*.mp4 binary
+*.o binary
+*.otf binary
+*.parquet binary
+*.pdf binary
+*.png binary
+*.pyc binary
+*.pyd binary
+*.so binary
+*.sqlite binary
+*.sqlite3 binary
+*.tar binary
+*.tiff binary
+*.ttf binary
+*.wasm binary
+*.webm binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.xz binary
+*.zip binary

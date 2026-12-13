@@ -1,0 +1,3 @@
+# Configuration for ast-grep (structural AST search and rewrite).
+ruleDirs:
+  - .ast-grep/rules

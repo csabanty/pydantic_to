@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(bash .agents/run_validation.sh . uv run nox)",
+      "Shell(bash .agents/run_validation.sh . .venv/bin/pre-commit run)",
+      "Shell(bash .agents/run_validation.sh . .venv/bin/python .agents/hooks/run_precommit.py)"
+    ],
+    "deny": []
+  }
+}

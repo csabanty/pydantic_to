@@ -1,0 +1,167 @@
+{#- Override for Attributes sections rendered by mkdocstrings-python.
+
+Which block runs depends on zensical.toml / mkdocstrings option:
+  docstring_section_style = "table" | "list" | "spacy"
+
+This repo currently sets docstring_section_style = "list", so list_style is the
+live path for API pages. table_style and spacy_style are kept in sync in case
+the style setting changes.
+
+Stock template:
+  mkdocstrings_handlers/python/templates/material/_base/docstring/attributes.html.jinja
+
+Customization goal:
+  Show Pydantic Field() defaults (via griffe-fieldz attribute.value) on class
+  attributes, without treating module-level assignment values (e.g. TypeAlias
+  RHS) as defaults.
+
+Field(examples=...) are appended into attribute.description by
+docs/_griffe_extensions/pydantic_field_examples.py (not rendered as a separate
+column here).
+-#}
+{% extends "_base/docstring/attributes.html.jinja" %}
+
+{#-
+  BLOCK: table_style
+  USED WHEN: docstring_section_style == "table"
+  NOT ACTIVE in this repo today (zensical.toml uses "list").
+-#}
+{% block table_style %}
+  {% import "language.html.jinja" as lang with context %}
+  {#- STOCK: section title paragraph. -#}
+  <p><span class="doc-section-title">{{ section.title or lang.t("Attributes:") }}</span></p>
+  <table>
+    <thead>
+      <tr>
+        {#- STOCK: Name / Type / Description columns. -#}
+        <th>{{ lang.t("Name") }}</th>
+        <th>{{ lang.t("Type") }}</th>
+        <th>{{ lang.t("Description") }}</th>
+        {#- CUSTOM: Default column only for classes (Field defaults from griffe-fieldz). -#}
+        {% if obj.is_class %}
+          <th>{{ lang.t("Default") }}</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for attribute in section.value %}
+        <tr class="doc-section-item">
+          {#- STOCK: name with optional autoref. -#}
+          <td><code><autoref identifier="{{ obj.path }}.{{ attribute.name }}" optional hover>{{ attribute.name }}</autoref></code></td>
+          <td>
+            {#- STOCK: rendered type annotation. -#}
+            {% if attribute.annotation %}
+              {% with expression = attribute.annotation %}
+                <code>{% include "expression.html.jinja" with context %}</code>
+              {% endwith %}
+            {% endif %}
+          </td>
+          <td>
+            {#- STOCK: markdown description. -#}
+            <div class="doc-md-description">
+              {{ attribute.description|convert_markdown(heading_level, html_id, autoref_hook=autoref_hook|default(AutorefsHook(obj[attribute.name], config))) }}
+            </div>
+          </td>
+          {#- CUSTOM: default cell; stock table has no Default column for attributes. -#}
+          {% if obj.is_class %}
+            <td>
+              {% if attribute.value is not none %}
+                <code>{{ attribute.value }}</code>
+              {% endif %}
+            </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock table_style %}
+
+{#-
+  BLOCK: list_style
+  USED WHEN: docstring_section_style == "list"
+  ACTIVE in this repo (zensical.toml docstring_section_style = "list").
+  This is what you see on http://localhost:.../api/ pages for Attributes.
+-#}
+{% block list_style %}
+  {% import "language.html.jinja" as lang with context %}
+  {#- STOCK: section title paragraph. -#}
+  <p><span class="doc-section-title">{{ section.title or lang.t("Attributes:") }}</span></p>
+  <ul>
+    {% for attribute in section.value %}
+      <li class="doc-section-item field-body">
+        {#- STOCK: bold name with optional autoref. -#}
+        <b><code><autoref identifier="{{ obj.path }}.{{ attribute.name }}" optional hover>{{ attribute.name }}</autoref></code></b>
+        {% if attribute.annotation %}
+          {% with expression = attribute.annotation %}
+            {#- STOCK: "(type)" after the name. -#}
+            (<code>{% include "expression.html.jinja" with context %}</code>
+            {#- CUSTOM: append ", default: ..." for class fields only.
+                Stock list_style stops at "(type)".
+                Parameters list_style already does this; we mirror that here.
+                Skip module attributes so TypeAlias assignment values are not labeled default. -#}
+            {%- if obj.is_class and attribute.value is not none %}, {{ lang.t("default:") }}
+              <code>{{ attribute.value }}</code>
+            {% endif %})
+          {% endwith %}
+        {% elif obj.is_class and attribute.value is not none %}
+          {#- CUSTOM: default-only when there is no annotation. Stock has no equivalent. -#}
+          ({{ lang.t("default:") }} <code>{{ attribute.value }}</code>)
+        {% endif %}
+        –
+        {#- STOCK: markdown description. -#}
+        <div class="doc-md-description">
+          {{ attribute.description|convert_markdown(heading_level, html_id, autoref_hook=autoref_hook|default(AutorefsHook(obj[attribute.name], config))) }}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock list_style %}
+
+{#-
+  BLOCK: spacy_style
+  USED WHEN: docstring_section_style == "spacy"
+  NOT ACTIVE in this repo today (zensical.toml uses "list").
+-#}
+{% block spacy_style %}
+  {% import "language.html.jinja" as lang with context %}
+  <table>
+    <thead>
+      <tr>
+        {#- STOCK: ATTRIBUTE / DESCRIPTION header labels. -#}
+        <th><span class="doc-section-title">{{ (section.title or lang.t("ATTRIBUTE")).rstrip(":").upper() }}</span></th>
+        <th><span>{{ lang.t("DESCRIPTION") }}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for attribute in section.value %}
+        <tr class="doc-section-item">
+          {#- STOCK: name cell. -#}
+          <td><code><autoref identifier="{{ obj.path }}.{{ attribute.name }}" optional hover>{{ attribute.name }}</autoref></code></td>
+          <td class="doc-attribute-details">
+            {#- STOCK: description + TYPE label. -#}
+            <div class="doc-md-description">
+              {{ attribute.description|convert_markdown(heading_level, html_id, autoref_hook=autoref_hook|default(AutorefsHook(obj[attribute.name], config))) }}
+            </div>
+            <p>
+              {% if attribute.annotation %}
+                <span class="doc-attribute-annotation">
+                  <b>{{ lang.t("TYPE:") }}</b>
+                  {% with expression = attribute.annotation %}
+                    <code>{% include "expression.html.jinja" with context %}</code>
+                  {% endwith %}
+                </span>
+              {% endif %}
+              {#- CUSTOM: DEFAULT label for class fields. Stock spacy_style has TYPE only. -#}
+              {% if obj.is_class and attribute.value is not none %}
+                <span class="doc-attribute-default">
+                  <b>{{ lang.t("DEFAULT:") }}</b>
+                  <code>{{ attribute.value }}</code>
+                </span>
+              {% endif %}
+            </p>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock spacy_style %}

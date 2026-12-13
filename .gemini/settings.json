@@ -1,0 +1,23 @@
+{
+  "hooks": {
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "command": ".venv/bin/python .agents/hooks/run_precommit.py",
+            "timeout": 600000,
+            "type": "command",
+            "name": "precommit-check"
+          }
+        ]
+      }
+    ]
+  },
+  "tools": {
+    "allowed": [
+      "run_shell_command(bash .agents/run_validation.sh . uv run nox)",
+      "run_shell_command(bash .agents/run_validation.sh . .venv/bin/pre-commit run)",
+      "run_shell_command(bash .agents/run_validation.sh . .venv/bin/python .agents/hooks/run_precommit.py)"
+    ]
+  }
+}

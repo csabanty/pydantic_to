@@ -1,0 +1,172 @@
+/* Documentation Layout and API Styling.
+   Keep the useful left navigation, but reclaim the empty right-hand TOC column within a bounded layout.
+   Wide API and supported-type tables benefit from the extra space while retaining their own scroll containers. */
+.md-main__inner.md-grid {
+  /* Allow wide tables to use larger screens without stretching indefinitely on ultrawide displays. */
+  max-width: 96rem;
+  width: 100%;
+}
+
+/* Reserve space below the sticky header on initial loads and when following anchors. */
+html {
+  scroll-padding-top: calc(var(--md-header-height, 2.4rem) + 1rem);
+}
+
+.md-main__inner {
+  padding-top: 1rem;
+}
+
+/* Let content fill the remaining width beside the left navigation without long type names widening the entire page. */
+.md-content {
+  flex: 1;
+  margin-inline: 0;
+  min-width: 0;
+}
+
+/* The page TOC is disabled in the site configuration; its empty sidebar should not reserve any width. */
+.md-sidebar.md-sidebar--secondary {
+  /* Override the theme's responsive display rules at every screen size. */
+  display: none !important;
+}
+
+/* Start breadcrumbs at the navigation's top edge and leave room before the page heading. */
+.md-typeset .api-breadcrumb {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.65rem;
+  gap: 0.45rem;
+  line-height: 1.3;
+  margin-bottom: 2rem;
+  margin-top: 0;
+}
+
+/* Module anchors should reveal the entire page introduction, including breadcrumbs that wrap on narrow screens. */
+.md-typeset:has(> .api-breadcrumb) > h1,
+.md-typeset:has(> .api-breadcrumb) .doc-module > [id] {
+  scroll-margin-top: 100vh;
+}
+
+.md-typeset .api-breadcrumb a {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.55rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.md-typeset .api-breadcrumb .api-breadcrumb__separator {
+  color: var(--md-default-fg-color--lighter);
+  height: 0.65rem;
+  width: 0.65rem;
+}
+
+.md-typeset .api-breadcrumb .api-breadcrumb__current {
+  background-color: transparent;
+  border-radius: 0.15rem;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.6rem;
+  padding: 0 0.3rem;
+}
+
+.md-typeset .api-breadcrumb a:hover,
+.md-typeset .api-breadcrumb a:focus-visible {
+  color: var(--md-accent-fg-color);
+}
+
+/* Home stays above the alphabetized guide links, separated by a quiet rule. */
+.md-nav--primary > .md-nav__list > .md-nav__item:first-child {
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+/* Keep the site title visible when the theme switches header topics while scrolling. */
+.md-header__title .md-header__topic:first-child {
+  opacity: 1;
+  transform: none;
+}
+
+.md-header__title .md-header__topic + .md-header__topic {
+  display: none;
+}
+
+/* Keep object-kind labels as subtle grey text rather than colored badges, consistently in light and dark themes. */
+
+:root,
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --doc-symbol-attribute-bg-color: transparent;
+  --doc-symbol-attribute-fg-color: #999;
+  --doc-symbol-class-bg-color: transparent;
+  --doc-symbol-class-fg-color: #999;
+  --doc-symbol-function-bg-color: transparent;
+  --doc-symbol-function-fg-color: #999;
+  --doc-symbol-method-bg-color: transparent;
+  --doc-symbol-method-fg-color: #999;
+  --doc-symbol-module-bg-color: transparent;
+  --doc-symbol-module-fg-color: #999;
+  --doc-symbol-parameter-bg-color: transparent;
+  --doc-symbol-parameter-fg-color: #999;
+  --doc-symbol-type_alias-bg-color: transparent;
+  --doc-symbol-type_alias-fg-color: #999;
+  --doc-symbol-type_parameter-bg-color: transparent;
+  --doc-symbol-type_parameter-fg-color: #999;
+}
+
+/* Apply the same appearance to inline symbol labels as well as the theme's symbol color variables. */
+.doc-symbol {
+  background-color: transparent !important;
+  color: #999 !important;
+}
+
+/* Source icons replace bulky source-code accordions. Keep them quiet beside headings, with a visible hover/focus state. */
+.md-typeset .api-source-link {
+  align-items: center;
+  color: var(--md-default-fg-color--light);
+  display: inline-flex;
+  font-size: 1em;
+  line-height: 1;
+  margin-left: 0.35em;
+  padding: 0;
+  vertical-align: text-bottom;
+}
+
+/* Markdown icons have an emoji wrapper whose theme alignment would otherwise raise the icon above the text. */
+.md-typeset .api-source-link .twemoji {
+  display: contents;
+}
+
+.md-typeset .api-source-link:hover,
+.md-typeset .api-source-link:focus-visible {
+  color: var(--md-accent-fg-color);
+}
+
+/* Native module headings and Markdown page headings use the same icon size and baseline. */
+.md-typeset .api-source-link svg {
+  display: block;
+  height: 1em;
+  margin: 0;
+  padding: 0;
+  vertical-align: bottom;
+  width: 1em;
+}
+
+/* Attribute/config tables use the available width, then scroll locally on small screens instead of widening the page. */
+.md-typeset__table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+  table-layout: auto;
+}
+
+/* Long field names and type expressions may wrap so one unbroken value does not dominate a table's width. */
+.md-typeset td,
+.md-typeset th {
+  word-break: break-word;
+}

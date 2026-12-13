@@ -1,0 +1,55 @@
+# Operating-system files
+# Keep these in sync with check-sdist --inject-junk expectations so the sdist never ships local OS debris.
+.DS_Store
+.DS_Store?
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+._*
+*.icloud
+Thumbs.db
+ehthumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.code-workspace
+*.iml
+*.sublime-project
+*.sublime-workspace
+*.sw?
+*.tmp
+*~
+
+# Python caches, environments, and test output
+.coverage
+.coverage.*
+.mypy_cache/
+.nox/
+.pytest_cache/
+.ruff_cache/
+.tox/
+.venv/
+htmlcov/
+coverage.xml
+coverage.json
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+env/
+venv/
+
+# Docs / tooling caches (zensical, mkdocstrings, etc.)
+.cache/
+
+# Python build and packaging output
+*.egg-info/
+build/
+dist/
+site/
+
+# Local configuration
+.env
+.agent-tmp/

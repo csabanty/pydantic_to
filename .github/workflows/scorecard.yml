@@ -1,0 +1,58 @@
+---
+name: OpenSSF Scorecard
+
+# Quoted because YAML otherwise treats on as a boolean.
+"on":
+  # Re-evaluate immediately when branch protections change because they materially affect the supply-chain score.
+  branch_protection_rule:
+  push:
+    branches: [main]
+  # A weekly scan catches ecosystem and repository-setting changes without running on every pull request.
+  schedule:
+    - cron: "41 7 * * 3"
+  workflow_dispatch:
+
+concurrency:
+  cancel-in-progress: true
+  group: scorecard-${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  scorecard:
+    # Default GITHUB_TOKEN cannot run Scorecard's GraphQL checks on private repos; wait until the repo is public
+    # (or add a SCORECARD_TOKEN secret later) so first private pushes stay green.
+    if: ${{ github.event.repository.private == false }}
+    permissions:
+      # upload-sarif reads workflow-run metadata.
+      actions: read
+      contents: read
+      # Scorecard uses keyless OIDC identity to publish a verifiable result; no long-lived secret is stored.
+      id-token: write
+      # SARIF upload places findings in GitHub's code-scanning interface instead of leaving them only in workflow logs.
+      security-events: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          # Publishing makes the public badge and API result available. Private repos are skipped above.
+          publish_results: true
+          results_file: scorecard-results.sarif
+          results_format: sarif
+      # Preserve and upload partial SARIF even when Scorecard reports a failed check.
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          if-no-files-found: error
+          name: scorecard-results
+          path: scorecard-results.sarif
+          retention-days: 5
+      - if: ${{ always() }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: scorecard-results.sarif

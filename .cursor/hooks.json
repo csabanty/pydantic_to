@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "command": ".venv/bin/python .agents/hooks/run_precommit.py",
+        "timeout": 600
+      }
+    ]
+  }
+}

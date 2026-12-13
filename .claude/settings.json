@@ -1,0 +1,22 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": ".venv/bin/python .agents/hooks/run_precommit.py",
+            "timeout": 600,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(bash .agents/run_validation.sh . uv run nox *)",
+      "Bash(bash .agents/run_validation.sh . .venv/bin/pre-commit run *)",
+      "Bash(bash .agents/run_validation.sh . .venv/bin/python .agents/hooks/run_precommit.py *)"
+    ]
+  }
+}

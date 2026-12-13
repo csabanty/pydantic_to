@@ -1,0 +1,24 @@
+# Scoped approvals for validation with output logged internally under .agent-tmp.
+# Restart the agent in a trusted project to load these rules.
+# Never allow the runner without a specific validation command prefix.
+
+prefix_rule(
+    pattern = ["bash", ".agents/run_validation.sh", ".", "uv", "run", "nox"],
+    decision = "allow",
+    match = ["bash .agents/run_validation.sh . uv run nox"],
+    not_match = ["bash .agents/run_validation.sh . python -c 'print(1)'", "bash .agents/run_validation.sh . sh -c 'echo arbitrary'"],
+)
+
+prefix_rule(
+    pattern = ["bash", ".agents/run_validation.sh", ".", ".venv/bin/pre-commit", "run"],
+    decision = "allow",
+    match = ["bash .agents/run_validation.sh . .venv/bin/pre-commit run"],
+    not_match = ["bash .agents/run_validation.sh . python -c 'print(1)'", "bash .agents/run_validation.sh . sh -c 'echo arbitrary'"],
+)
+
+prefix_rule(
+    pattern = ["bash", ".agents/run_validation.sh", ".", ".venv/bin/python", ".agents/hooks/run_precommit.py"],
+    decision = "allow",
+    match = ["bash .agents/run_validation.sh . .venv/bin/python .agents/hooks/run_precommit.py"],
+    not_match = ["bash .agents/run_validation.sh . python -c 'print(1)'", "bash .agents/run_validation.sh . sh -c 'echo arbitrary'"],
+)

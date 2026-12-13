@@ -1,0 +1,46 @@
+---
+updates:
+  # Version bumps are intentionally off for Python: lower bounds / lockfile drift are maintained by hand.
+  # open-pull-requests-limit: 0 disables Dependabot version updates while leaving security-update PRs enabled.
+  - commit-message:
+      prefix: deps
+    # zizmor requires an explicit cooldown even when version updates are disabled.
+    cooldown:
+      default-days: 7
+    directory: /
+    groups:
+      python-security:
+        # One PR for related vulnerable Python deps instead of one PR per advisory.
+        applies-to: security-updates
+        patterns: ["*"]
+    open-pull-requests-limit: 0
+    package-ecosystem: pip
+    schedule:
+      day: monday
+      interval: weekly
+      time: "09:00"
+      timezone: America/New_York
+  # SHA-pinned actions do not get Dependabot security alerts. Compensating control: monthly grouped version
+  # updates that include major/minor/patch so security fixes shipped in non-major releases still land.
+  # A separate security-updates group covers any security PRs Dependabot can still open for this ecosystem.
+  - commit-message:
+      prefix: ci
+    # Wait a week before opening an update PR so brand-new releases can settle or get yanked.
+    # Pros vs Dependabot's 3-day default: fewer compromised or broken releases land automatically. Cons: patches arrive slower.
+    cooldown:
+      default-days: 7
+    directory: /
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+    package-ecosystem: github-actions
+    schedule:
+      interval: monthly
+      time: "09:30"
+      timezone: America/New_York
+version: 2
