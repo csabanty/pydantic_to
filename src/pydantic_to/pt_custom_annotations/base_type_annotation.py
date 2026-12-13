@@ -42,7 +42,7 @@ class BaseCustomTypeAnnotation(ABC):
         Returns:
             Target output format, e.g. PtOutputType.ELASTIC.
         """
-        ...
+        raise NotImplementedError
 
     @property
     @abstractmethod
@@ -52,7 +52,7 @@ class BaseCustomTypeAnnotation(ABC):
         Returns:
             Required base type checked by validate_type_hint, e.g. str, Mapping, or None.
         """
-        ...
+        raise NotImplementedError
 
     @classmethod
     def get_valid_custom_annotations(
