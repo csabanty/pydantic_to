@@ -101,24 +101,24 @@ _PYDANTIC_MAJOR_MINOR: Final[tuple[int, int]] = (
     int(_PYDANTIC_VERSION.split(".", maxsplit=2)[0]),
     int(_PYDANTIC_VERSION.split(".", maxsplit=2)[1]),
 )
-_COMPLEX_NEEDS_ARBITRARY_TYPES: Final[bool] = _PYDANTIC_MAJOR_MINOR < (2, 9)
+COMPLEX_NEEDS_ARBITRARY_TYPES: Final[bool] = _PYDANTIC_MAJOR_MINOR < (2, 9)
 
 # Constrained aliases kept as module constants so model fields and registry rows share one object.
-_CONBYTES_VALUE: Final = conbytes(min_length=1)
-_CONDATE_VALUE: Final = condate()
-_CONDECIMAL_VALUE: Final = condecimal(gt=0)
-_CONFLOAT_VALUE: Final = confloat(gt=0)
-_CONFROZENSET_VALUE: Final = confrozenset(str, min_length=1)
-_CONINT_VALUE: Final = conint(gt=0)
-_CONLIST_VALUE: Final = conlist(str, min_length=1)
-_CONSET_VALUE: Final = conset(int, min_length=1)
-_CONSTR_VALUE: Final = constr(min_length=1)
+CONBYTES_VALUE: Final = conbytes(min_length=1)
+CONDATE_VALUE: Final = condate()
+CONDECIMAL_VALUE: Final = condecimal(gt=0)
+CONFLOAT_VALUE: Final = confloat(gt=0)
+CONFROZENSET_VALUE: Final = confrozenset(str, min_length=1)
+CONINT_VALUE: Final = conint(gt=0)
+CONLIST_VALUE: Final = conlist(str, min_length=1)
+CONSET_VALUE: Final = conset(int, min_length=1)
+CONSTR_VALUE: Final = constr(min_length=1)
 # Encoded* need an EncoderProtocol; Base64Encoder matches Base64Bytes/Base64Str.
-_ENCODED_BYTES_VALUE: Final = Annotated[bytes, EncodedBytes(encoder=Base64Encoder)]
-_ENCODED_STR_VALUE: Final = Annotated[str, EncodedStr(encoder=Base64Encoder)]
+ENCODED_BYTES_VALUE: Final = Annotated[bytes, EncodedBytes(encoder=Base64Encoder)]
+ENCODED_STR_VALUE: Final = Annotated[str, EncodedStr(encoder=Base64Encoder)]
 # ImportString[T] expands to Annotated[T, ImportString]; use Annotated so mypy and
 # identity-stable equality work (ImportString[Any] builds a fresh marker each call).
-_IMPORT_STRING_VALUE: Final = Annotated[Any, ImportString]
+IMPORT_STRING_VALUE: Final = Annotated[Any, ImportString]
 # NewType is an instance, not a class; keep one shared alias for registry + model field.
 # Variable name must match the NewType string for mypy.
 SupportedNewType = NewType("SupportedNewType", int)
@@ -296,3 +296,29 @@ class SupportedStructuredDataclass:
     defaulted: str = "default"
     nullable: str | None
     required: str
+
+
+# Re-exported optional pydantic names and shared constrained aliases used by fixture models.
+__all__ = (
+    "COMPLEX_NEEDS_ARBITRARY_TYPES",
+    "CONBYTES_VALUE",
+    "CONDATE_VALUE",
+    "CONDECIMAL_VALUE",
+    "CONFLOAT_VALUE",
+    "CONFROZENSET_VALUE",
+    "CONINT_VALUE",
+    "CONLIST_VALUE",
+    "CONSET_VALUE",
+    "CONSTR_VALUE",
+    "ENCODED_BYTES_VALUE",
+    "ENCODED_STR_VALUE",
+    "IMPORT_STRING_VALUE",
+    "UUID6",
+    "UUID7",
+    "UUID8",
+    "AnyWebsocketUrl",
+    "FtpUrl",
+    "SnowflakeDsn",
+    "SocketPath",
+    "WebsocketUrl",
+)

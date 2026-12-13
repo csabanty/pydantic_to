@@ -265,8 +265,11 @@ def test_validate_type_hint_rejects_mixed_mapping_union() -> None:
     (BaseCustomTypeAnnotation.output_type, BaseCustomTypeAnnotation.python_type),
 )
 def test_base_abstract_properties(abstract_property: property) -> None:
-    """Abstract property bodies should return None until a subclass supplies their values."""
+    """Abstract property bodies should raise until a subclass supplies their values."""
     assert abstract_property.fget is not None
 
-    with TestBaseCustomTypeAnnotationFactory.yield_fixture_unpatched() as annotation:
-        assert abstract_property.fget(annotation) is None
+    with (
+        TestBaseCustomTypeAnnotationFactory.yield_fixture_unpatched() as annotation,
+        pytest.raises(NotImplementedError),
+    ):
+        abstract_property.fget(annotation)

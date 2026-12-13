@@ -20,11 +20,6 @@ from pydantic_to_fixtures.pydantic_to_fixture_factories import (
     TestPtStyleConfigFactory,
 )
 
-_TEXT_WITH_KEYWORD = {
-    "type": "text",
-    "fields": {"keyword": {"type": "keyword"}},
-}
-
 
 def test_generate_constants_elastic() -> None:
     """generate_constants should return elastic constants content for ELASTIC."""
